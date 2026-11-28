@@ -135,7 +135,7 @@ in
   time.timeZone = "Asia/Ho_Chi_Minh";
   time.hardwareClockInLocalTime = lib.mkDefault false;
 
-  # Hardware (auto-detect Intel VA-API when kvm-intel is present), Audio & Bluetooth
+  # Hardware (auto-detect Intel VA-API when kvm-intel is present), Audio, Bluetooth & I2C
   hardware.graphics = {
     enable = true;
     extraPackages = lib.optionals (builtins.elem "kvm-intel" config.boot.kernelModules) (with pkgs; [
@@ -144,6 +144,7 @@ in
     ]);
   };
   hardware.bluetooth.enable = true;
+  hardware.i2c.enable = true;
 
   services.pipewire = {
     enable = true;
@@ -299,7 +300,7 @@ in
     uid = 1000;
     group = hostSpec.username;
     description = hostSpec.username;
-    extraGroups = [ "wheel" "networkmanager" "video" "audio" "kvm" "input" ];
+    extraGroups = [ "wheel" "networkmanager" "video" "audio" "kvm" "input" "i2c" ];
   } // (
     if hostSpec.hashedPasswordFile != null then {
       hashedPasswordFile = hostSpec.hashedPasswordFile;

@@ -212,3 +212,10 @@ hl.window_rule({
     match = { class = "(?i)satty" },
     float = true,
 })
+
+------------------
+---- PLUGINS -----
+------------------
+-- Temporarily disabled:
+-- hl.plugin.load("@phantomatPlugin@")
+-- dofile("@spatialoverviewLua@")

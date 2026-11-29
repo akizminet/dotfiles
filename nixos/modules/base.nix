@@ -97,6 +97,7 @@ in
     flake = hostSpec.dotfilesDir;
     clean = {
       enable = true;
+      dates = "daily";
       extraArgs = "--keep 3";
     };
     package = pkgs.symlinkJoin {

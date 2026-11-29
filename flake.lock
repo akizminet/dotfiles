@@ -74,6 +74,27 @@
         "type": "github"
       }
     },
+    "flake-parts": {
+      "inputs": {
+        "nixpkgs-lib": [
+          "phantomat",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1778716662,
+        "narHash": "sha256-m1Yf0wZ8j1OHjTc2UwHwyQRSnNeSgLJOd7q5Y45hzi4=",
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "rev": "f7c1a2d347e4c52d5fb8d10cb4d94b5884e546fb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "type": "github"
+      }
+    },
     "flake-utils": {
       "inputs": {
         "systems": "systems"
@@ -145,12 +166,34 @@
         "type": "github"
       }
     },
+    "phantomat": {
+      "inputs": {
+        "flake-parts": "flake-parts",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795924191,
+        "narHash": "sha256-X8I1bl9H0aaEpM1h6Azt8XUdPFEix09xU+S1453N7AY=",
+        "owner": "akizminet",
+        "repo": "phantomat",
+        "rev": "1a7846831985471c488fce21bb58c076847dca6d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "akizminet",
+        "repo": "phantomat",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "akquick": "akquick",
         "celluloid-src": "celluloid-src",
         "fcitx5-lotus": "fcitx5-lotus",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "phantomat": "phantomat"
       }
     },
     "snowfall-lib": {

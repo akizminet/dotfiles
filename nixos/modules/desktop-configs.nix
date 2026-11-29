@@ -1,9 +1,17 @@
-{ config, lib, pkgs, hostSpec, ... }:
+{ config, lib, pkgs, phantomat, hostSpec, ... }:
 
 let
   homeDir = "/home/${hostSpec.username}";
   wallpapersDir = ../configs/sway/wallpapers;
   rofiDir = ../configs/rofi;
+  phantomatPkg = phantomat.packages.${pkgs.stdenv.hostPlatform.system}.default;
+
+  hyprlandLua = pkgs.writeText "hyprland.lua" (
+    builtins.replaceStrings
+      [ "@phantomatPlugin@" "@spatialoverviewLua@" ]
+      [ "${phantomatPkg}/lib/libspatialoverview.so" "${homeDir}/.config/hypr/spatialoverview.lua" ]
+      (builtins.readFile ../configs/hypr/hyprland.lua)
+  );
 
   hyprlockConf = pkgs.replaceVars ../configs/hypr/hyprlock.conf {
     inherit homeDir;
@@ -154,7 +162,8 @@ in
 
     # Keep ~/.config/hypr writable so machine-local xdph.conf can coexist with store-managed files
     "d %h/.config/hypr 0755 - - -"
-    "L+ %h/.config/hypr/hyprland.lua - - - - ${../configs/hypr/hyprland.lua}"
+    "L+ %h/.config/hypr/hyprland.lua - - - - ${hyprlandLua}"
+    "L+ %h/.config/hypr/spatialoverview.lua - - - - ${../configs/hypr/spatialoverview.lua}"
     "L+ %h/.config/hypr/hypridle.conf - - - - ${hypridleConf}"
     "L+ %h/.config/hypr/hyprlock.conf - - - - ${hyprlockConf}"
     "L+ %h/.config/hypr/hyprpaper.conf - - - - ${hyprpaperConf}"

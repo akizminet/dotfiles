@@ -1,5 +1,8 @@
-{ pkgs, ... }:
+{ config, lib, pkgs, hostSpec, ... }:
 
+let
+  zapretHostlist = "/var/lib/zapret/hosts.txt";
+in
 {
   # Native NixOS user targets, services & timers (installed in /etc/systemd/user/)
   systemd.user.targets.hyprland-session = {
@@ -112,19 +115,38 @@
     };
   };
 
-  # Native NixOS zapret DPI bypass service (set enable = true and fill params from `blockcheck`)
+  # Native NixOS zapret DPI bypass service (bypass only domains listed in /var/lib/zapret/hosts.txt)
+  # Tune `params` with `sudo blockcheck` if your ISP requires different desync flags.
   services.zapret = {
-    enable = false;
-    # params = [
-    #   "--dpi-desync=fake,disorder2"
-    #   "--dpi-desync-ttl=1"
-    #   "--dpi-desync-autottl=2"
-    # ];
-    # whitelist = [
-    #   "youtube.com"
-    #   "googlevideo.com"
-    #   "ytimg.com"
-    #   "youtu.be"
-    # ];
+    enable = true;
+    params = [
+      "--dpi-desync=multisplit"
+      "--dpi-desync-split-pos=1,sniext+1"
+      "--hostlist=${zapretHostlist}"
+    ];
+  };
+
+  systemd.tmpfiles.rules = lib.mkIf config.services.zapret.enable [
+    "d /var/lib/zapret 0755 ${hostSpec.username} ${hostSpec.username} -"
+    "f ${zapretHostlist} 0644 ${hostSpec.username} ${hostSpec.username} -"
+  ];
+
+  systemd.services.zapret = lib.mkIf config.services.zapret.enable {
+    after = [ "systemd-tmpfiles-setup.service" ];
+    serviceConfig.ExecReload = "${pkgs.coreutils}/bin/kill -HUP $MAINPID";
+  };
+
+  systemd.paths.zapret-hostlist-watch = lib.mkIf config.services.zapret.enable {
+    description = "Watch zapret hostlist file for changes";
+    wantedBy = [ "multi-user.target" ];
+    pathConfig.PathChanged = zapretHostlist;
+  };
+
+  systemd.services.zapret-hostlist-watch = lib.mkIf config.services.zapret.enable {
+    description = "Reload zapret hostlist via SIGHUP";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${config.systemd.package}/bin/systemctl try-reload-or-restart zapret.service";
+    };
   };
 }

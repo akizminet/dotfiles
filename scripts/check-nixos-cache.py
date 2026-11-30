@@ -26,6 +26,7 @@ LOCAL_PREFIXES = (
     "akquick-",
     "fcitx5-lotus-",
     "nm-openvpn-sso",
+    "spatialoverview-",
 )
 LOCAL_SUFFIXES = ("-modules-shrunk",)
 

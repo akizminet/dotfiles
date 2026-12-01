@@ -215,6 +215,15 @@ in
   services.resolved.enable = true;
   services.gnome.gnome-keyring.enable = true;
 
+  # Containers (Rootless Podman)
+  virtualisation.podman = {
+    enable = true;
+    dockerCompat = true;
+    defaultNetwork.settings.dns_enabled = true;
+    autoPrune.enable = true;
+  };
+  systemd.user.sockets.podman.wantedBy = [ "sockets.target" ];
+
   # Core Wayland Session, Lock Screen (PAM) & Input Method
   programs.hyprland.enable = true;
   programs.hyprlock.enable = true;
@@ -223,6 +232,7 @@ in
     NIXOS_OZONE_WL = "1";
     SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
     NIX_SSL_CERT_FILE = "/etc/ssl/certs/ca-bundle.crt";
+    DOCKER_HOST = "unix:///run/user/1000/podman/podman.sock";
   };
 
   i18n.defaultLocale = "en_US.UTF-8";

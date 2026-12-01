@@ -95,6 +95,7 @@ in
     kubernetes-helm
     kubectl
     nodejs_26
+    podman-compose
     ripgrep
     wayvnc
   ];

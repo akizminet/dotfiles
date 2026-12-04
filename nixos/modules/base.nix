@@ -146,6 +146,11 @@ in
   };
   hardware.bluetooth.enable = true;
   hardware.i2c.enable = true;
+  # Avoid Alder Lake-S i915 DC5/PSR HDMI wake lockups on external monitors
+  boot.kernelParams = [
+    "i915.enable_dc=0"
+    "i915.enable_psr=0"
+  ];
 
   services.pipewire = {
     enable = true;

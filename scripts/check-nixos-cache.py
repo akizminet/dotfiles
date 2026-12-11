@@ -22,6 +22,8 @@ LOCAL_PREFIXES = (
     "initrd-linux-",
     "google-chrome-",
     "firefox-bin-",
+    "awscli2-bin-",
+    "awscli-exe-linux-",
     "celluloid-",
     "akquick-",
     "fcitx5-lotus-",

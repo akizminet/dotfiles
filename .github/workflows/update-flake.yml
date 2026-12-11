@@ -126,19 +126,61 @@ jobs:
           if [ "$rc" -eq 0 ]; then
             echo "All upstream nixpkgs derivations are cached."
           elif [ "$rc" -eq 2 ]; then
-            echo "Upstream cache still building; skipping commit until next scheduled run."
+            echo "Upstream cache still building; reverting flake.lock until next scheduled run."
+            git checkout -- flake.lock
             exit 0
           else
             exit "$rc"
           fi
 
-      - name: Commit and push updated flake.lock
-        if: steps.update-lock.outputs.changed == 'true' && steps.check-cache.outputs.ready == 'true'
+      - name: Update awscli2-bin sources
+        id: update-awscli2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          OLD_VER="$(python3 -c 'import json; print(json.load(open("nixos/awscli2-bin/sources.json"))["version"])')"
+          python3 scripts/update-awscli2-bin.py
+          NEW_VER="$(python3 -c 'import json; print(json.load(open("nixos/awscli2-bin/sources.json"))["version"])')"
+
+          if git diff --quiet nixos/awscli2-bin/sources.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No awscli2-bin changes."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "version=$NEW_VER" >> "$GITHUB_OUTPUT"
+            echo "summary=- awscli2-bin: ${OLD_VER} -> ${NEW_VER}" >> "$GITHUB_OUTPUT"
+            echo "Updated awscli2-bin: ${OLD_VER} -> ${NEW_VER}"
+          fi
+
+      - name: Commit and push updates
+        if: (steps.update-lock.outputs.changed == 'true' && steps.check-cache.outputs.ready == 'true') || steps.update-awscli2.outputs.changed == 'true'
+        env:
+          FLAKE_READY: ${{ steps.update-lock.outputs.changed == 'true' && steps.check-cache.outputs.ready == 'true' }}
+          FLAKE_SUMMARY: ${{ steps.update-lock.outputs.summary }}
+          AWSCLI_CHANGED: ${{ steps.update-awscli2.outputs.changed }}
+          AWSCLI_VERSION: ${{ steps.update-awscli2.outputs.version }}
+          AWSCLI_SUMMARY: ${{ steps.update-awscli2.outputs.summary }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add flake.lock
-          git commit \
-            -m "chore(flake.lock): update locked revisions" \
-            -m "${{ steps.update-lock.outputs.summary }}"
+
+          BODY=""
+          if [ "$FLAKE_READY" = "true" ]; then
+            git add flake.lock
+            BODY="$FLAKE_SUMMARY"
+          fi
+          if [ "$AWSCLI_CHANGED" = "true" ]; then
+            git add nixos/awscli2-bin/sources.json
+            BODY="${BODY:+$BODY$'\n'}$AWSCLI_SUMMARY"
+          fi
+
+          if [ "$FLAKE_READY" = "true" ] && [ "$AWSCLI_CHANGED" = "true" ]; then
+            SUBJECT="chore(deps): update flake.lock and awscli2-bin (${AWSCLI_VERSION})"
+          elif [ "$FLAKE_READY" = "true" ]; then
+            SUBJECT="chore(flake.lock): update locked revisions"
+          else
+            SUBJECT="chore(awscli2-bin): update to ${AWSCLI_VERSION}"
+          fi
+
+          git commit -m "$SUBJECT" -m "$BODY"
           git push origin HEAD:main

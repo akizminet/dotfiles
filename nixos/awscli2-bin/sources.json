@@ -1,0 +1,13 @@
+{
+  "version": "2.43.7",
+  "sources": {
+    "x86_64-linux": {
+      "url": "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.7.zip",
+      "hash": "sha256-OSwGjb50QVi414t5nUXOLKsxRxilnFLKh/GgIzUSYMc="
+    },
+    "aarch64-linux": {
+      "url": "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.43.7.zip",
+      "hash": "sha256-gjKF0d+57Q8d+KWsKFkaWNV0+/RoDfU9dEUumkSTdVc="
+    }
+  }
+}

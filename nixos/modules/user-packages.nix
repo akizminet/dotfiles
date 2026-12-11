@@ -65,6 +65,8 @@ let
     buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.ffmpeg ];
     doCheck = false;
   });
+
+  awscli2Bin = pkgs.callPackage ../awscli2-bin { };
 in
 {
   users.users.${hostSpec.username}.packages = with pkgs; [
@@ -86,6 +88,7 @@ in
     papers
 
     # CLI & Dev Tools
+    awscli2Bin
     binutils
     corepack
     ffmpeg-full

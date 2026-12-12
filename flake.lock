@@ -24,11 +24,11 @@
     "celluloid-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796923396,
-        "narHash": "sha256-xYlces/COWpzqvqhoCGhlyX2LA7jPvYsYKOCEyz6K8c=",
+        "lastModified": 1797048195,
+        "narHash": "sha256-OJ9eEQKc2P3qGqJgNuR4w+bBBpSKj/LnaJHG+Jjmntg=",
         "ref": "refs/heads/master",
-        "rev": "25d804866e20943e29a0ea25afc2811d499da3b7",
-        "revCount": 1894,
+        "rev": "f6e0083e3ea007571756827c07164791327eca1b",
+        "revCount": 1895,
         "type": "git",
         "url": "ssh://git@github.com/akizminet/akcelluloid.git"
       },

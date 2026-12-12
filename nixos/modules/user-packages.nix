@@ -1,4 +1,4 @@
-{ pkgs, celluloid-src, hostSpec, ... }:
+{ pkgs, celluloid-src, akvice, hostSpec, ... }:
 
 let
   googleChromeWrapped = pkgs.symlinkJoin {
@@ -71,6 +71,7 @@ in
 {
   users.users.${hostSpec.username}.packages = with pkgs; [
     # GUI & Desktop Applications
+    akvice.packages.${pkgs.stdenv.hostPlatform.system}.default
     googleChromeWrapped
     firefoxWrapped
     celluloidCustom

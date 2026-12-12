@@ -21,14 +21,34 @@
         "type": "github"
       }
     },
+    "akvice": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797051957,
+        "narHash": "sha256-VgI0d+WKhHxGsNIqbsYkt7IMbqot1frpDdXLLcLIbBU=",
+        "owner": "akizminet",
+        "repo": "akvice",
+        "rev": "282d05877cbce34d15a05508ab2a702dac3b41cc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "akizminet",
+        "repo": "akvice",
+        "type": "github"
+      }
+    },
     "celluloid-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797048195,
-        "narHash": "sha256-OJ9eEQKc2P3qGqJgNuR4w+bBBpSKj/LnaJHG+Jjmntg=",
+        "lastModified": 1797049733,
+        "narHash": "sha256-Ou85R8c6VSz9FmnwyCn8u6WAqjaPlob/gE1pXXIisYI=",
         "ref": "refs/heads/master",
-        "rev": "f6e0083e3ea007571756827c07164791327eca1b",
-        "revCount": 1895,
+        "rev": "9106da9d9b1f70f800d2107eef1519c5684ac23e",
+        "revCount": 1896,
         "type": "git",
         "url": "ssh://git@github.com/akizminet/akcelluloid.git"
       },
@@ -190,6 +210,7 @@
     "root": {
       "inputs": {
         "akquick": "akquick",
+        "akvice": "akvice",
         "celluloid-src": "celluloid-src",
         "fcitx5-lotus": "fcitx5-lotus",
         "nixpkgs": "nixpkgs",

@@ -9,6 +9,8 @@
     };
     akquick.url = "github:akizminet/akquick";
     akquick.inputs.nixpkgs.follows = "nixpkgs";
+    akvice.url = "github:akizminet/akvice";
+    akvice.inputs.nixpkgs.follows = "nixpkgs";
     phantomat.url = "github:akizminet/phantomat";
     phantomat.inputs.nixpkgs.follows = "nixpkgs";
     fcitx5-lotus = {
@@ -17,7 +19,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, celluloid-src, akquick, phantomat, fcitx5-lotus }:
+  outputs = { self, nixpkgs, celluloid-src, akquick, akvice, phantomat, fcitx5-lotus }:
     let
       lib = nixpkgs.lib;
 
@@ -88,7 +90,7 @@
         lib.nixosSystem {
           system = hostSpec.system;
           specialArgs = {
-            inherit self celluloid-src akquick phantomat hostSpec;
+            inherit self celluloid-src akquick akvice phantomat hostSpec;
           };
           modules = [
             fcitx5-lotus.nixosModules.fcitx5-lotus

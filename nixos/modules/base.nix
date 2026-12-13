@@ -64,6 +64,35 @@ EOF
     name = "tailscale-wrapped";
     paths = [ tailscaleBin pkgs.tailscale ];
   };
+
+  localHostsFile = "/etc/hosts.local";
+  mergeHosts = pkgs.writeShellScript "merge-etc-hosts" ''
+    set -euo pipefail
+    base="${config.environment.etc."hosts.base".source}"
+    local_file="${localHostsFile}"
+    tmp="/etc/.hosts.tmp.$$"
+    trap '${pkgs.coreutils}/bin/rm -f "$tmp"' EXIT
+
+    {
+      ${pkgs.coreutils}/bin/cat "$base"
+      if [ -s "$local_file" ]; then
+        printf '\n# --- %s ---\n' "$local_file"
+        ${pkgs.coreutils}/bin/cat "$local_file"
+        printf '\n'
+      fi
+    } > "$tmp"
+
+    ${pkgs.coreutils}/bin/chmod 0644 "$tmp"
+    if [ ! -L /etc/hosts ] && ${pkgs.diffutils}/bin/cmp -s "$tmp" /etc/hosts 2>/dev/null; then
+      exit 0
+    fi
+
+    ${pkgs.coreutils}/bin/mv -f "$tmp" /etc/hosts
+
+    if [ -d /run/systemd/system ] && ${config.systemd.package}/bin/systemctl is-active --quiet systemd-resolved.service 2>/dev/null; then
+      ${config.systemd.package}/bin/systemctl reload --no-block systemd-resolved.service 2>/dev/null || true
+    fi
+  '';
 in
 {
   # Boot & Swap
@@ -123,8 +152,29 @@ in
 
   # Networking & Time
   networking.hostName = hostSpec.hostName;
-  # Shared /etc/hosts entries across machines (per-machine entries live in /etc/nixos/local-hosts.nix)
+  # Shared /etc/hosts entries across machines (per-machine declarative entries live in /etc/nixos/local-hosts.nix;
+  # runtime extensions live in /etc/hosts.local and auto-merge into /etc/hosts without rebuild)
   networking.hosts = { };
+  environment.etc."hosts.base".source = config.environment.etc.hosts.source;
+  environment.etc.hosts.enable = lib.mkForce false;
+  systemd.tmpfiles.rules = [
+    "f ${localHostsFile} 0644 root root -"
+  ];
+  system.activationScripts.etcHostsMerge = lib.stringAfter [ "etc" ] ''
+    ${mergeHosts}
+  '';
+  systemd.paths.etc-hosts-local-watch = {
+    description = "Watch ${localHostsFile} for changes";
+    wantedBy = [ "multi-user.target" ];
+    pathConfig.PathChanged = localHostsFile;
+  };
+  systemd.services.etc-hosts-local-watch = {
+    description = "Merge /etc/hosts.base and ${localHostsFile} into /etc/hosts";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = mergeHosts;
+    };
+  };
   networking.networkmanager = {
     enable = true;
     plugins = [
@@ -305,6 +355,7 @@ in
     slurp
     swaynotificationcenter
     tailscaleWrapped
+    vim
     wl-clipboard
     zapret
   ];

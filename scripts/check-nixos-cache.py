@@ -26,6 +26,7 @@ LOCAL_PREFIXES = (
     "awscli-exe-linux-",
     "celluloid-",
     "akquick-",
+    "akvice-",
     "fcitx5-lotus-",
     "nm-openvpn-sso",
     "spatialoverview-",

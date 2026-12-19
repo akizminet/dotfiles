@@ -133,53 +133,60 @@ jobs:
             exit "$rc"
           fi
 
-      - name: Update awscli2-bin sources
-        id: update-awscli2
+      - name: Update binary package sources
+        id: update-bins
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          OLD_VER="$(python3 -c 'import json; print(json.load(open("nixos/awscli2-bin/sources.json"))["version"])')"
-          python3 scripts/update-awscli2-bin.py
-          NEW_VER="$(python3 -c 'import json; print(json.load(open("nixos/awscli2-bin/sources.json"))["version"])')"
-
-          if git diff --quiet nixos/awscli2-bin/sources.json; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No awscli2-bin changes."
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "version=$NEW_VER" >> "$GITHUB_OUTPUT"
-            echo "summary=- awscli2-bin: ${OLD_VER} -> ${NEW_VER}" >> "$GITHUB_OUTPUT"
-            echo "Updated awscli2-bin: ${OLD_VER} -> ${NEW_VER}"
-          fi
+          python3 scripts/update-bins.py --github-output "$GITHUB_OUTPUT"
 
       - name: Commit and push updates
-        if: (steps.update-lock.outputs.changed == 'true' && steps.check-cache.outputs.ready == 'true') || steps.update-awscli2.outputs.changed == 'true'
+        if: (steps.update-lock.outputs.changed == 'true' && steps.check-cache.outputs.ready == 'true') || steps.update-bins.outputs.changed == 'true'
         env:
           FLAKE_READY: ${{ steps.update-lock.outputs.changed == 'true' && steps.check-cache.outputs.ready == 'true' }}
           FLAKE_SUMMARY: ${{ steps.update-lock.outputs.summary }}
-          AWSCLI_CHANGED: ${{ steps.update-awscli2.outputs.changed }}
-          AWSCLI_VERSION: ${{ steps.update-awscli2.outputs.version }}
-          AWSCLI_SUMMARY: ${{ steps.update-awscli2.outputs.summary }}
+          BINS_CHANGED: ${{ steps.update-bins.outputs.changed }}
+          BINS_FILES: ${{ steps.update-bins.outputs.files }}
+          BINS_SINGLE_PKG: ${{ steps.update-bins.outputs.single_pkg }}
+          BINS_SINGLE_VERSION: ${{ steps.update-bins.outputs.single_version }}
+          BINS_PARTS_JOINED: ${{ steps.update-bins.outputs.parts_joined }}
+          BINS_SUMMARY: ${{ steps.update-bins.outputs.summary }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           BODY=""
+          PARTS=()
           if [ "$FLAKE_READY" = "true" ]; then
             git add flake.lock
             BODY="$FLAKE_SUMMARY"
+            PARTS+=("flake.lock")
           fi
-          if [ "$AWSCLI_CHANGED" = "true" ]; then
-            git add nixos/awscli2-bin/sources.json
-            BODY="${BODY:+$BODY$'\n'}$AWSCLI_SUMMARY"
+          if [ "$BINS_CHANGED" = "true" ]; then
+            read -r -a BIN_FILE_LIST <<< "$BINS_FILES"
+            git add "${BIN_FILE_LIST[@]}"
+            BODY="${BODY:+$BODY$'\n'}$BINS_SUMMARY"
+            IFS=',' read -r -a BIN_PARTS <<< "$BINS_PARTS_JOINED"
+            for part in "${BIN_PARTS[@]}"; do
+              part="${part# }"
+              if [ -n "$part" ]; then
+                PARTS+=("$part")
+              fi
+            done
           fi
 
-          if [ "$FLAKE_READY" = "true" ] && [ "$AWSCLI_CHANGED" = "true" ]; then
-            SUBJECT="chore(deps): update flake.lock and awscli2-bin (${AWSCLI_VERSION})"
-          elif [ "$FLAKE_READY" = "true" ]; then
-            SUBJECT="chore(flake.lock): update locked revisions"
+          if [ "${#PARTS[@]}" -eq 1 ]; then
+            if [ "$FLAKE_READY" = "true" ]; then
+              SUBJECT="chore(flake.lock): update locked revisions"
+            else
+              SUBJECT="chore(${BINS_SINGLE_PKG}): update to ${BINS_SINGLE_VERSION}"
+            fi
           else
-            SUBJECT="chore(awscli2-bin): update to ${AWSCLI_VERSION}"
+            JOINED="${PARTS[0]}"
+            for part in "${PARTS[@]:1}"; do
+              JOINED="${JOINED}, ${part}"
+            done
+            SUBJECT="chore(deps): update ${JOINED}"
           fi
 
           git commit -m "$SUBJECT" -m "$BODY"

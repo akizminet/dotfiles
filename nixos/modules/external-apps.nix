@@ -5,70 +5,12 @@ let
   # Add an app ID here to track/install it via `external-apps sync`;
   # remove an app ID here and run `nh os switch && external-apps sync` to uninstall it.
   enabledApps = [
-    "antigravity"
     "agy"
     "zed"
     "idea"
   ];
 
   homeDir = "/home/${hostSpec.username}";
-
-  antigravity = pkgs.writeShellScriptBin "antigravity" ''
-    TARGET="$HOME/opt/antigravity/antigravity"
-    if [ -x "$TARGET" ]; then
-      exec "$TARGET" "$@"
-    fi
-    echo "antigravity not found at $TARGET. Run 'external-apps install antigravity' or 'antigravity-update'." >&2
-    exit 1
-  '';
-
-  antigravityLauncher = pkgs.writeShellScriptBin "antigravity-launcher" ''
-    if command -v swaymsg >/dev/null 2>&1 && [ -n "''${WAYLAND_DISPLAY:-}" ]; then
-      if swaymsg '[app_id="(?i)^antigravity$"] focus' >/dev/null 2>&1 || \
-         swaymsg '[class="(?i)^antigravity$"] focus' >/dev/null 2>&1; then
-        exit 0
-      fi
-    fi
-
-    TARGET="$HOME/opt/antigravity/antigravity"
-    if [ -x "$TARGET" ]; then
-      exec "$TARGET" "$@"
-    elif [ -x "/opt/antigravity/antigravity" ]; then
-      exec "/opt/antigravity/antigravity" "$@"
-    fi
-    echo "antigravity not found at $TARGET. Run 'external-apps install antigravity' or 'antigravity-update'." >&2
-    exit 1
-  '';
-
-  antigravityRestart = pkgs.writeShellScriptBin "restart-antigravity"
-    (builtins.readFile ../scripts/restart-antigravity.sh);
-
-  antigravityUpdate = pkgs.writeShellScriptBin "antigravity-update" ''
-    exec ${pkgs.python3}/bin/python3 ${../../scripts/update-antigravity.py} "$@"
-  '';
-
-  antigravityCompatAliases = pkgs.runCommand "antigravity-compat-aliases" {
-    preferLocalBuild = true;
-    allowSubstitutes = false;
-  } ''
-    mkdir -p $out/bin
-    ln -s ${antigravityLauncher}/bin/antigravity-launcher $out/bin/antigravity-launcher.sh
-    ln -s ${antigravityRestart}/bin/restart-antigravity $out/bin/restart-antigravity.sh
-  '';
-
-  antigravityDesktop = pkgs.makeDesktopItem {
-    name = "antigravity";
-    desktopName = "Antigravity";
-    comment = "Experience liftoff - Agentic Platform";
-    exec = "antigravity-launcher %U";
-    icon = "${homeDir}/.local/share/pixmaps/antigravity.png";
-    terminal = false;
-    categories = [ "Development" "Utility" ];
-    startupNotify = true;
-    startupWMClass = "Antigravity";
-    singleMainWindow = true;
-    noDisplay = false;
-  };
 
   agy = pkgs.writeShellScriptBin "agy" ''
     TARGET="$HOME/.local/bin/agy"
@@ -129,36 +71,6 @@ let
   };
 
   catalog = {
-    antigravity = {
-      binary = "opt/antigravity/antigravity";
-      location = "~/opt/antigravity";
-      updater_label = "antigravity-update";
-      installer = {
-        type = "command";
-        argv = [ "${antigravityUpdate}/bin/antigravity-update" ];
-      };
-      updater = {
-        type = "command";
-        argv = [ "${antigravityUpdate}/bin/antigravity-update" ];
-      };
-      remove_paths = [
-        "opt/antigravity"
-        "opt/antigravity.old"
-      ];
-      purge_paths = [
-        ".config/Antigravity"
-        ".cache/Antigravity"
-      ];
-      packages = [
-        antigravity
-        antigravityLauncher
-        antigravityRestart
-        antigravityUpdate
-        antigravityCompatAliases
-        antigravityDesktop
-      ];
-    };
-
     agy = {
       binary = ".local/bin/agy";
       location = "~/.local/bin/agy";

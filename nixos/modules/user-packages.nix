@@ -66,11 +66,13 @@ let
     doCheck = false;
   });
 
+  antigravityBin = pkgs.callPackage ../antigravity-bin { };
   awscli2Bin = pkgs.callPackage ../awscli2-bin { };
 in
 {
   users.users.${hostSpec.username}.packages = with pkgs; [
     # GUI & Desktop Applications
+    antigravityBin
     akvice.packages.${pkgs.stdenv.hostPlatform.system}.default
     googleChromeWrapped
     firefoxWrapped

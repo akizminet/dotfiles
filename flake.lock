@@ -65,11 +65,11 @@
         "snowfall-lib": "snowfall-lib"
       },
       "locked": {
-        "lastModified": 1796487669,
-        "narHash": "sha256-KRnuNOkEQcCnz9SvgXweJLe7hkIIA4AZffXRf4+DM2k=",
+        "lastModified": 1797685460,
+        "narHash": "sha256-gWvLvqzo5rr3dlOi2XXIzHIjqVdyxrqIVQlrVIVHYWA=",
         "owner": "LotusInputMethod",
         "repo": "fcitx5-lotus",
-        "rev": "f79051c7dc9a8fc7c3c07b18a6dbbfe4b94db312",
+        "rev": "c01bc56efe19de587cace305df559e657bf2f394",
         "type": "github"
       },
       "original": {
@@ -172,11 +172,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1797435583,
-        "narHash": "sha256-WQlNNb+HuQiaAIW0AnA4IAbHYma6zhZy5MmtvCfJa/I=",
+        "lastModified": 1797842711,
+        "narHash": "sha256-HDYiFubeq0jfEPJ3is3NP3YGHf+rMSREwNAyD/3PXIk=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "b87e3e77ad1906fff9d492fce06ff242b50f696a",
+        "rev": "60de194ac424df6c3e05d66179667dc3e57ce838",
         "type": "github"
       },
       "original": {

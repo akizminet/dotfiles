@@ -149,6 +149,9 @@ in
     };
   };
   nixpkgs.config.allowUnfree = true;
+  # Avoid pulling Sphinx/HTML doc derivations (e.g. python3-doc) that are often uncached on nixos-unstable-small.
+  # Keep man pages and NixOS reference docs enabled.
+  documentation.doc.enable = false;
 
   # Networking & Time
   networking.hostName = hostSpec.hostName;

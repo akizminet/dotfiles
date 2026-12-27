@@ -65,73 +65,14 @@ jobs:
         run: |
           python3 scripts/check-nixos-cache.py
 
-      - name: Update public flake inputs
+      - name: Update public flake inputs (cache-gated with nixos-unstable fallback)
         id: update-lock
         env:
           GIT_SSH_COMMAND: /bin/false
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NIX_CONFIG: "access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}"
         run: |
-          read_revs() {
-            python3 -c '
-          import json
-          with open("flake.lock", "r", encoding="utf-8") as fh:
-              nodes = json.load(fh).get("nodes", {})
-          for name in ("nixpkgs", "akquick", "fcitx5-lotus"):
-              rev = nodes.get(name, {}).get("locked", {}).get("rev", "unknown")[:12]
-              print(f"{name}={rev}")
-          '
-          }
-
-          OLD_REVS="$(read_revs)"
-          nix flake update nixpkgs akquick fcitx5-lotus
-          NEW_REVS="$(read_revs)"
-
-          if git diff --quiet flake.lock; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No flake.lock changes."
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            SUMMARY="$(python3 -c '
-          import sys
-          old = dict(line.split("=", 1) for line in sys.argv[1].splitlines() if "=" in line)
-          new = dict(line.split("=", 1) for line in sys.argv[2].splitlines() if "=" in line)
-          lines = []
-          for k in ("nixpkgs", "akquick", "fcitx5-lotus"):
-              old_rev = old.get(k, "?")
-              new_rev = new.get(k, "?")
-              if old_rev != new_rev:
-                  lines.append(f"- {k}: {old_rev} -> {new_rev}")
-          print("\n".join(lines) or "- flake.lock updated")
-          ' "$OLD_REVS" "$NEW_REVS")"
-            {
-              echo "summary<<__FLAKE_SUMMARY_EOF__"
-              echo "$SUMMARY"
-              echo "__FLAKE_SUMMARY_EOF__"
-            } >> "$GITHUB_OUTPUT"
-            echo "Updated flake.lock:"
-            echo "$SUMMARY"
-          fi
-
-      - name: Check cache.nixos.org readiness
-        id: check-cache
-        if: steps.update-lock.outputs.changed == 'true'
-        env:
-          NIX_CONFIG: "access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}"
-        run: |
-          set +e
-          python3 scripts/check-nixos-cache.py
-          rc=$?
-          set -e
-
-          if [ "$rc" -eq 0 ]; then
-            echo "All upstream nixpkgs derivations are cached."
-          elif [ "$rc" -eq 2 ]; then
-            echo "Upstream cache still building; reverting flake.lock until next scheduled run."
-            git checkout -- flake.lock
-            exit 0
-          else
-            exit "$rc"
-          fi
+          python3 scripts/update-flake-lock.py --github-output "$GITHUB_OUTPUT"
 
       - name: Update binary package sources
         id: update-bins
@@ -141,9 +82,9 @@ jobs:
           python3 scripts/update-bins.py --github-output "$GITHUB_OUTPUT"
 
       - name: Commit and push updates
-        if: (steps.update-lock.outputs.changed == 'true' && steps.check-cache.outputs.ready == 'true') || steps.update-bins.outputs.changed == 'true'
+        if: steps.update-lock.outputs.changed == 'true' || steps.update-bins.outputs.changed == 'true'
         env:
-          FLAKE_READY: ${{ steps.update-lock.outputs.changed == 'true' && steps.check-cache.outputs.ready == 'true' }}
+          FLAKE_READY: ${{ steps.update-lock.outputs.changed == 'true' }}
           FLAKE_SUMMARY: ${{ steps.update-lock.outputs.summary }}
           BINS_CHANGED: ${{ steps.update-bins.outputs.changed }}
           BINS_FILES: ${{ steps.update-bins.outputs.files }}

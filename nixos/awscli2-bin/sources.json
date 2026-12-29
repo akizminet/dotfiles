@@ -1,13 +1,13 @@
 {
-  "version": "2.44.8",
+  "version": "2.44.9",
   "sources": {
     "x86_64-linux": {
-      "url": "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.8.zip",
-      "hash": "sha256-Jrz4DdSkLqRBtNDmqZO8UXgU5Koq9W2blDmWFIy+rjI="
+      "url": "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.9.zip",
+      "hash": "sha256-oyhJJ/l3dBhN40r4Z0UhZdzWOC/fzooB+5dZrPutCLc="
     },
     "aarch64-linux": {
-      "url": "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.8.zip",
-      "hash": "sha256-YxBUj6lOkL+ip4lJXYQQdqWZeuSE7eZ9yonH5kmo40g="
+      "url": "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.9.zip",
+      "hash": "sha256-8Ah0kn14khMgyigqmI3tLndtF20muo9DPNOyk3aQZS8="
     }
   }
 }
